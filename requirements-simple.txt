@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+scipy
+scikit-learn
+opencv-python
+Pillow
+matplotlib
+plotly
+requests
+python-dotenv

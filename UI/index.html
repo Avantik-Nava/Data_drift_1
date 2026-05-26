@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLOX Drift Detection Dashboard - Enhanced</title>
+    
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/hyperparams-stats.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+</head>
+
+<body>
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-brain"></i>
+            <span>YOLOX</span>
+        </div>
+        
+        <nav class="nav-menu">
+            <button class="nav-btn active" onclick="switchTab('dashboard')">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('upload')">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>Upload</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('analysis')">
+                <i class="fas fa-flask-vial"></i>
+                <span>Analysis</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('statistics')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Statistics</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('hyperparams')">
+                <i class="fas fa-sliders-h"></i>
+                <span>Hyperparameters</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('visualization')">
+                <i class="fas fa-cube"></i>
+                <span>3D Viz</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('insights')">
+                <i class="fas fa-lightbulb"></i>
+                <span>Insights</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="nav-btn danger" onclick="clearAllData()">
+                <i class="fas fa-trash"></i>
+                <span>Clear Data</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Advanced Drift Monitoring System</h1>
+                <p>YOLOX • Statistics • Hyperparameter Tuning • Real Analytics</p>
+            </div>
+            <div class="topbar-right">
+                <div class="status-badge" id="statusBadge">
+                    <span class="dot"></span>
+                    <span>Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- TABS CONTENT -->
+        <div class="content">
+            
+            <!-- DASHBOARD TAB -->
+            <section id="dashboard" class="tab-content active">
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-icon blue">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="metric-body">
+                            <p class="metric-label">Reference</p>
+                            <p class="metric-value" id="refCount">0</p>
+                            <p class="metric-sub">images</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon purple">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="metric-body">
+                            <p class="metric-label">Production</p>
+                            <p class="metric-value" id="prodCount">0</p>
+                            <p class="metric-sub">images</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon orange">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="metric-body">
+                            <p class="metric-label">Drift Score</p>
+                            <p class="metric-value" id="driftScore">--</p>
+                            <p class="metric-sub">Distance</p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon red">
+                            <i class="fas fa-alert-circle"></i>
+                        </div>
+                        <div class="metric-body">
+                            <p class="metric-label">Outliers</p>
+                            <p class="metric-value" id="outlierCount">0</p>
+                            <p class="metric-sub">Anomalies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="margin-top: 20px;">
+                    <div class="card">
+                        <h3>📊 Drift Status</h3>
+                        <div class="drift-status" id="driftStatus">
+                            <p style="color: #94a3b8; text-align: center; padding: 40px;">
+                                Run analysis to display status
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>⚡ Quick Actions</h3>
+                        <button class="btn btn-primary full-width" onclick="switchTab('upload')">
+                            <i class="fas fa-plus"></i> Upload Data
+                        </button>
+                        <button class="btn btn-success full-width" onclick="runAnalysis()" style="margin-top: 10px;">
+                            <i class="fas fa-play"></i> Run Analysis
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UPLOAD TAB (ENHANCED WITH FOLDER SUPPORT) -->
+            <section id="upload" class="tab-content">
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>📁 Upload Mode</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <label class="radio-btn">
+                            <input type="radio" name="uploadMode" value="single" checked>
+                            <span>Single Images</span>
+                        </label>
+                        <label class="radio-btn">
+                            <input type="radio" name="uploadMode" value="folder">
+                            <span>Entire Folder</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3><i class="fas fa-database"></i> Reference Dataset</h3>
+                        <p class="description">Upload baseline images</p>
+                        
+                        <div class="drop-zone" id="refDropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop images here</p>
+                            <p class="sub">or click to browse</p>
+                        </div>
+                        <input type="file" id="refInput" multiple accept="image/*" style="display: none;">
+                        <input type="file" id="refFolderInput" webkitdirectory directory mozdirectory style="display: none;">
+                        
+                        <div id="refFileList" class="file-list"></div>
+                        <button class="btn btn-blue full-width" onclick="uploadRefFiles()" id="refUploadBtn" style="display: none;">
+                            Upload Reference
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-server"></i> Production Dataset</h3>
+                        <p class="description">Upload live data</p>
+                        
+                        <div class="drop-zone" id="prodDropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop images here</p>
+                            <p class="sub">or click to browse</p>
+                        </div>
+                        <input type="file" id="prodInput" multiple accept="image/*" style="display: none;">
+                        <input type="file" id="prodFolderInput" webkitdirectory directory mozdirectory style="display: none;">
+                        
+                        <div id="prodFileList" class="file-list"></div>
+                        <button class="btn btn-purple full-width" onclick="uploadProdFiles()" id="prodUploadBtn" style="display: none;">
+                            Upload Production
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYSIS TAB -->
+            <section id="analysis" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-flask-vial"></i> Run Drift Analysis</h3>
+                    <p class="description">Compare embeddings using YOLOX with drift detection</p>
+                    
+                    <button class="btn btn-success btn-lg full-width" onclick="runAnalysis()" id="runBtn">
+                        <i class="fas fa-rocket"></i> START ANALYSIS
+                    </button>
+
+                    <div class="analysis-result" id="analysisResult" style="display: none; margin-top: 20px;">
+                        <div class="result-grid">
+                            <div class="result-box">
+                                <h4>Drift Score</h4>
+                                <p class="result-value" id="resultDrift">--</p>
+                                <p class="result-label">Cosine Distance</p>
+                            </div>
+                            <div class="result-box">
+                                <h4>Status</h4>
+                                <p class="result-value" id="resultStatus" style="color: #fbbf24;">--</p>
+                                <p class="result-label">Detection</p>
+                            </div>
+                            <div class="result-box">
+                                <h4>Ref Outliers</h4>
+                                <p class="result-value" id="resultRefOut">0</p>
+                                <p class="result-label">Anomalies</p>
+                            </div>
+                            <div class="result-box">
+                                <h4>Prod Outliers</h4>
+                                <p class="result-value" id="resultProdOut">0</p>
+                                <p class="result-label">Anomalies</p>
+                            </div>
+                        </div>
+
+                        <div class="result-details" id="resultDetails" style="margin-top: 20px;">
+                        </div>
+                    </div>
+
+                    <div id="loadingSpinner" style="display: none; text-align: center; padding: 40px;">
+                        <div class="spinner"></div>
+                        <p>Running analysis...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATISTICS TAB -->
+            <section id="statistics" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-chart-bar"></i> Statistical Analysis</h3>
+                    <p class="description">Comparison charts update automatically, and drifted images are shown alongside their file-size behavior.</p>
+
+                    <div id="statsContainer" style="display: none;">
+                        <div class="grid grid-2">
+                            <div class="card-sub">
+                                <h4>Reference vs Production Comparison</h4>
+                                <div id="comparisonChart" style="width: 100%; height: 320px;"></div>
+                            </div>
+                            <div class="card-sub">
+                                <h4>Drift Distribution</h4>
+                                <div id="driftChart" style="width: 100%; height: 320px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-sub" style="margin-top: 20px;">
+                            <h4>Normal Distribution of Image Sizes</h4>
+                            <div id="distributionChart" style="width: 100%; height: 320px;"></div>
+                        </div>
+
+                        <div class="card-sub" style="margin-top: 20px;">
+                            <h4>Drifted Image Comparison</h4>
+                            <div id="imageComparisonList" class="stats-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HYPERPARAMETER TUNING TAB (NEW) -->
+            <section id="hyperparams" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-sliders-h"></i> Hyperparameter Tuning</h3>
+                    <p class="description">Adjust model parameters and thresholds</p>
+
+                    <div class="hyperparams-grid">
+                        <div class="param-control">
+                            <label>Drift Threshold</label>
+                            <input type="range" id="driftThreshold" min="0" max="1" step="0.01" value="0.30" class="slider">
+                            <span id="driftThresholdValue">0.30</span>
+                            <small>Threshold for drift detection (0-1)</small>
+                        </div>
+
+                        <div class="param-control">
+                            <label>LOF n_neighbors</label>
+                            <input type="range" id="lofNeighbors" min="5" max="50" step="1" value="20" class="slider">
+                            <span id="lofNeighborsValue">20</span>
+                            <small>Number of neighbors for LOF</small>
+                        </div>
+
+                        <div class="param-control">
+                            <label>LOF Contamination</label>
+                            <input type="range" id="lofContamination" min="0.01" max="0.5" step="0.01" value="0.1" class="slider">
+                            <span id="lofContaminationValue">0.1</span>
+                            <small>Expected proportion of outliers</small>
+                        </div>
+
+                        <div class="param-control">
+                            <label>PCA Components</label>
+                            <input type="range" id="pcaComponents" min="2" max="10" step="1" value="3" class="slider">
+                            <span id="pcaComponentsValue">3</span>
+                            <small>Dimensions for visualization</small>
+                        </div>
+
+                        <div class="param-control">
+                            <label>Binomial n_trials</label>
+                            <input type="range" id="binomialN" min="10" max="500" step="10" value="100" class="slider">
+                            <span id="binomialNValue">100</span>
+                            <small>Number of trials for binomial</small>
+                        </div>
+
+                        <div class="param-control">
+                            <label>Binomial p_success</label>
+                            <input type="range" id="binomialP" min="0" max="1" step="0.01" value="0.5" class="slider">
+                            <span id="binomialPValue">0.50</span>
+                            <small>Probability of success</small>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success full-width" onclick="saveHyperparams()" style="margin-top: 20px;">
+                        <i class="fas fa-save"></i> Save Hyperparameters
+                    </button>
+
+                    <div id="hyperparamStatus" style="margin-top: 10px;"></div>
+                </div>
+            </section>
+
+            <!-- 3D VISUALIZATION TAB -->
+            <section id="visualization" class="tab-content">
+                <div class="card">
+                    <h3><i class="fas fa-cube"></i> 3D Embedding Visualization</h3>
+                    <p class="description">Interactive 3D plot of embeddings</p>
+                    
+                    <div id="plotContainer" style="width: 100%; height: 600px; background: #0f172a; border-radius: 12px; margin-top: 10px;"></div>
+                    
+                    <div class="legend" style="margin-top: 15px;">
+                        <span><i class="fas fa-circle" style="color: #3b82f6;"></i> Reference (Normal)</span>
+                        <span><i class="fas fa-circle" style="color: #8b5cf6;"></i> Production (Normal)</span>
+                        <span><i class="fas fa-diamond" style="color: #ef4444;"></i> Outliers (Red)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INSIGHTS TAB -->
+            <section id="insights" class="tab-content">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3><i class="fas fa-chart-pie"></i> Drifted Images</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="qualityFill"></div>
+                        </div>
+                        <p class="insight-text" id="qualityText">No data analyzed yet</p>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-info-circle"></i> Compression Details</h3>
+                        <div id="varianceInfo" style="padding: 20px 0;">
+                            <p style="color: #94a3b8; text-align: center;">Run analysis to view drifted image details</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3>📖 Interpretation Guide</h3>
+                    <div class="guide">
+                        <div class="guide-item">
+                            <h4>Drift Score</h4>
+                            <p>Cosine distance between centroids. Higher = more drift.</p>
+                        </div>
+                        <div class="guide-item">
+                            <h4>Drifted Images</h4>
+                            <p>Images with a higher-than-threshold drift distance are listed here along with their file size.</p>
+                        </div>
+                        <div class="guide-item">
+                            <h4>Data Quality</h4>
+                            <p>Shows the percentage of samples not flagged as outliers.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="errorModal">
+    <div class="modal-content">
+        <div class="modal-header error">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>Error</span>
+            <button class="close" onclick="closeModal('errorModal')">&times;</button>
+        </div>
+        <div class="modal-body" id="errorMessage"></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('errorModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="successModal">
+    <div class="modal-content">
+        <div class="modal-header success">
+            <i class="fas fa-check-circle"></i>
+            <span>Success</span>
+            <button class="close" onclick="closeModal('successModal')">&times;</button>
+        </div>
+        <div class="modal-body" id="successMessage"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeModal('successModal')">OK</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

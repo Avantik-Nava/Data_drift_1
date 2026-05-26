@@ -1,0 +1,31 @@
+requirements-ui.txt
+# YOLOX Data Drift Detection - Professional UI Requirements
+
+# Web Framework & Server - FASTAPI
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+
+# Data Processing & Scientific Computing
+numpy==1.24.3
+scipy==1.10.1
+scikit-learn==1.3.0
+pandas==2.0.3
+
+# Computer Vision
+opencv-python==4.8.0.74
+Pillow==9.5.0
+
+# Visualization (optional, for enhanced graphics)
+matplotlib==3.7.2
+plotly==5.16.1
+
+# Utilities
+requests==2.31.0
+python-dotenv==1.0.0
+
+# Optional: For YOLOX model integration
+# torch==2.0.0
+# torchvision==0.15.0
+# timm==0.9.2
+
